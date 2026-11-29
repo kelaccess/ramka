@@ -8,7 +8,7 @@ imgs = []
 def increment_pointer():
     with open(os.path.join(os.path.dirname(__file__), "pointer")) as p:
         new = str(int(p.read()) + 1)
-    with open(os.path.join(os.path.dirname(__file__), "pointer")) as p:
+    with open(os.path.join(os.path.dirname(__file__), "pointer"), "w") as p:
         p.write(new)
 
 def get_pointer():
@@ -16,16 +16,24 @@ def get_pointer():
         return p.read().strip().split(' ')[0]
 
 def update_imgs():
-    pass
+    images_dir = os.path.join(os.path.dirname(__file__), "images")
+    imgs[:] = [
+        f for f in os.listdir(images_dir)
+        if os.path.isfile(os.path.join(images_dir, f))
+        and f.lower().endswith((".jpg", ".jpeg"))
+    ]
 
 @app.route("/p")
 def index():
-    to_return = "-1"
-    if imgs:
-        to_return = ""
-        for i in range(len(imgs)):
-            to_return = to_return + " " + str(imgs[i]) + ".jpg"
-    return to_return
+    update_imgs()
+    return " ".join(imgs)
+
+@app.route("/files/<filename>")
+def get_photo(filename:str):
+    if filename:
+        return send_from_directory(os.path.join(os.path.dirname(__file__), "images"), filename)
+    else:
+        return "not found"
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=20498)
