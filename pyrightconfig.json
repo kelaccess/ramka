@@ -1,4 +1,5 @@
 {
   "venvPath": "bot",
-  "venv": ".venv"
+  "venv": ".venv",
+  "reportMissingParameterType": false
 }

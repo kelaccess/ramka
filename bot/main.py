@@ -5,16 +5,6 @@ app = Flask(__name__)
 
 imgs = []
 
-def increment_pointer():
-    with open(os.path.join(os.path.dirname(__file__), "pointer")) as p:
-        new = str(int(p.read()) + 1)
-    with open(os.path.join(os.path.dirname(__file__), "pointer"), "w") as p:
-        p.write(new)
-
-def get_pointer():
-    with open(os.path.join(os.path.dirname(__file__), "pointer")) as p:
-        return p.read().strip().split(' ')[0]
-
 def update_imgs():
     images_dir = os.path.join(os.path.dirname(__file__), "images")
     imgs[:] = [

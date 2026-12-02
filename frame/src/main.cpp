@@ -15,7 +15,7 @@ SPIClass sdSPI = SPIClass(VSPI);
 bool running = false;
 
 using namespace std;
-int loops = 0;
+int loops = 3;
 vector<string> imgs;
 
 const char* ramkaBanner[] = {
@@ -30,7 +30,7 @@ bool tft_output(int16_t x, int16_t y, uint16_t w, uint16_t h, uint16_t* bitmap) 
     if (y >= tft.height()) return 0;
     Serial.printf("Block x=%d y=%d w=%d h=%d\n", x, y, w, h);
     tft.pushImage(x, y, w, h, bitmap);
-    yield(); // Feed the ESP32 watchdog timer between tiles
+    yield();
     return 1;
 }
 
@@ -70,7 +70,7 @@ vector<string> findCurRotation() {
 
 void dwnImage(string imgName) {
     esp_http_client_config_t config = {};
-    std::string fullUrl = "http://viktor498.mikrus.xyz:20498/files" + imgName;
+    string fullUrl = "http://viktor498.mikrus.xyz:20498/files" + imgName;
     config.url = fullUrl.c_str();
     esp_http_client_handle_t client = esp_http_client_init(&config);
 
@@ -190,13 +190,13 @@ void setup() {
     ArduinoOTA.setPassword(OTA_PASS);
     ArduinoOTA.begin();
 
+    imgs = fetchImages(true);
     tft.println("Image loading finished\n");
     for (int i = 0; i < 3; i++) {
         tft.println(("Starting in " + to_string(3 - i) + "s").c_str());
         delay(1000);
     }
     running = true;
-    imgs = fetchImages(true);
 }
 
 void loop() {
@@ -215,10 +215,3 @@ void loop() {
     }
     loops++;
 }
-
-// user -> telegram bot
-// bot -> server
-// server -> esp32 (done)
-// esp32 -> sd card (done)
-// sd -> esp32 (done)
-// esp32 -> display (done)
